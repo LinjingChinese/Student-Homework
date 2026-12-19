@@ -1,1 +1,244 @@
-Hi Michel
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chinese Word Cards 四字卡片</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Comic Sans MS", "KaiTi", "STKaiti", "Microsoft YaHei", sans-serif;
+    /* 柔和的低饱和背景：奶油 → 淡蓝 → 淡紫，不冲撞 */
+    background: linear-gradient(135deg, #fdf6ec 0%, #e8f0f2 45%, #ece7f3 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 12px 40px;
+  }
+  h1 {
+    font-size: 27px;
+    color: #5b6470;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+  }
+  .tip {
+    font-size: 14px;
+    color: #7a8391;
+    font-weight: bold;
+    margin-bottom: 22px;
+    background: rgba(255,255,255,0.7);
+    padding: 6px 14px;
+    border-radius: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);  /* 四张卡片固定一行 */
+    gap: 18px;
+    max-width: 1120px;
+    width: 100%;
+    justify-items: center;
+  }
+  .card {
+    width: 100%;
+    max-width: 250px;
+    height: 340px;
+    perspective: 1200px;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.6s cubic-bezier(.4,.2,.2,1);
+    transform-style: preserve-3d;
+  }
+  .card.flipped .card-inner {
+    transform: rotateY(180deg);
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 20px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    border: 3px solid #fff;
+  }
+  /* 正面：柔和奶油黄 */
+  .front {
+    background: linear-gradient(160deg, #fdf6e3 0%, #f6ead0 100%);
+  }
+  .pinyin {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    font-size: 34px;
+    /* 低饱和的柔和砖红，不刺眼 */
+    color: #d98171;
+    margin-bottom: 2px;
+    letter-spacing: 1px;
+    line-height: 1;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .hanzi {
+    font-size: 88px;
+    color: #4a4f57;
+    line-height: 1.05;
+    margin-bottom: 12px;
+    font-weight: bold;
+    white-space: nowrap;   /* 两字词也在一行 */
+  }
+  .photo {
+    font-size: 96px;
+    line-height: 1;
+    width: 140px;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 背面：柔和灰蓝，同样是 emoji 配图 */
+  .back {
+    background: linear-gradient(160deg, #dceaf0 0%, #c6dbe6 100%);
+    transform: rotateY(180deg);
+    color: #3f4a55;
+  }
+  .back .en-label {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    font-size: 40px;
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.1;
+    white-space: nowrap;   /* 英文不换行 */
+    margin-bottom: 10px;
+  }
+  .back .photo {
+    font-size: 96px;
+  }
+  .speaker {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 24px;
+    opacity: 0.75;
+    transition: transform .15s;
+  }
+  .card:hover .speaker { transform: scale(1.15); opacity: 1; }
+  .controls {
+    margin-top: 28px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    font-size: 15px;
+    font-weight: bold;
+    padding: 9px 20px;
+    border: 2px solid #fff;
+    border-radius: 22px;
+    /* 柔和的低饱和按钮色 */
+    background: #e8a598;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.10);
+    transition: transform .15s, background .2s;
+  }
+  .btn:hover { transform: scale(1.05); background: #dd8e80; }
+  .btn.alt { background: #89b0c4; }
+  .btn.alt:hover { background: #759db2; }
+
+  /* 窄屏时缩小卡片与间距，仍保持一行四张 */
+  @media (max-width: 900px) {
+    .grid { gap: 10px; }
+    .card { height: 300px; }
+    .hanzi { font-size: 72px; }
+    .photo, .back .photo { font-size: 78px; }
+    .pinyin { font-size: 28px; }
+    .back .en-label { font-size: 32px; }
+  }
+  /* 喇叭：可点击发音，标点不翻面；背面隐藏 */
+  .speaker { cursor: pointer; z-index: 5; }
+  .speaker:hover { transform: scale(1.2); opacity: 1; }
+  .back .speaker { display: none; }
+</style>
+</head>
+<body>
+  <h1>Word Cards</h1>
+  <div class="tip">Tap card to flip 🔄 · Tap 🔊 to hear</div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="controls">
+    <button class="btn" onclick="flipAll(true)">🇬🇧 Show English</button>
+    <button class="btn alt" onclick="flipAll(false)">🇨🇳 Show Chinese</button>
+  </div>
+
+<script>
+  // 每个词：汉字、拼音、英语、emoji配图（正反面一致）
+  const words = [
+    { hanzi: "老师", pinyin: "lǎo shī", en: "teacher", img: "👩‍🏫" },
+    { hanzi: "你",   pinyin: "nǐ",      en: "you",     img: "🫵"  },
+    { hanzi: "好",   pinyin: "hǎo",     en: "good",    img: "👍"  },
+    { hanzi: "你好", pinyin: "nǐ hǎo",  en: "hello",   img: "👋"  }
+  ];
+
+  const grid = document.getElementById('grid');
+  words.forEach(w => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="face front">
+          <div class="pinyin">${w.pinyin}</div>
+          <div class="hanzi">${w.hanzi}</div>
+          <div class="photo">${w.img}</div>
+          <div class="speaker">🔊</div>
+        </div>
+        <div class="face back">
+          <div class="en-label">${w.en}</div>
+          <div class="photo">${w.img}</div>
+        </div>
+      </div>`;
+    // 点卡片其他区域：只翻面，不发音
+    card.addEventListener('click', () => {
+      card.classList.toggle('flipped');
+    });
+    // 点小喇叭：只发音，不翻面（阻止冒泡，避免触发卡片翻面）
+    const speaker = card.querySelector('.speaker');
+    speaker.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speak(w.hanzi);
+    });
+    grid.appendChild(card);
+  });
+
+  function flipAll(show) {
+    document.querySelectorAll('.card').forEach(c => {
+      c.classList.toggle('flipped', show);
+    });
+  }
+
+  // 点击朗读中文读音（浏览器自带中文语音）
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = 0.85;   // 稍慢，适合孩子跟读
+    const voices = window.speechSynthesis.getVoices();
+    const zh = voices.find(v => /zh|Chinese/i.test(v.lang + v.name));
+    if (zh) u.voice = zh;
+    window.speechSynthesis.speak(u);
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+
+</script>
+</body>
+</html>
